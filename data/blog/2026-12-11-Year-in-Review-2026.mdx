@@ -1,0 +1,125 @@
+---
+title: '2026 Year in Review'
+date: '2026-12-11'
+authors: ['default']
+canonicalUrl: 'https://pinot.apache.org/blog/2026/12/11/Year-in-Review-2026'
+tags: ['Apache Pinot', 'real-time analytics', 'open source', 'community updates']
+draft: true
+summary: 'Engineers and contributors share how they kept newsroom feeds fresh, diagnosed inconsistent replicas, served AI agents, and made Apache Pinot faster to build and query.'
+---
+
+At Amar Ujala, a readership report that arrived the next morning could miss the life of the story. At Blinkit, a query could return promptly and still give a different answer depending on which replica served it. Freshness, speed, and correctness each meant something different to the people running Apache Pinot in 2026. On December 10, practitioners and contributors met in two time zones to compare what worked, what broke, and what they wanted to build next. [Watch the US recording](https://www.youtube.com/watch?v=nVUkpt-d2Xk) or [watch the APAC recording](https://www.youtube.com/watch?v=zyuX6UOejmA).
+
+Three releases set the backdrop. Apache Pinot 1.5.0 arrived in April, the 1.5.1 security patch in June, and 1.6.0 in October. Workload isolation and a closer integration with Apache Arrow, both on the community’s wish list a year ago, were among the features people could demonstrate this time around. [2025 Year in Review](https://pinot.apache.org/blog/2026/02/14/Year-in-Review-2025/) and [Apache Pinot release history](https://pinot.apache.org/download/).
+
+## Community Growth and New Committers
+
+Anshul Sisodia opened the first India and APAC edition of the Year in Review with a count of 123 active contributors, including 64 newcomers. The community welcomed Shaurya Chaturvedi, Aman Khanchandani, Raghvendra Kumar Yadav, Harnoor Singh, Tarun Mavani, and Hongkun Xu as committers, and Yash Mayya as a new PMC member. Anshul invited people running Pinot to bring their own queries, pull requests, and proposals to contributor calls. Several of the day’s talks showed how an operator’s question could become an upstream fix. [Watch Anshul’s community update](https://www.youtube.com/watch?v=zyuX6UOejmA&t=201s).
+
+### Getting Started as a Pinot Contributor
+
+Ramachandra Nalam began by reading merged pull requests near the code he wanted to change. He added a JSON scalar function, then tackled something easy for a SQL user to miss. An unrecognized query option could be silently ignored, leaving the user convinced a setting had taken effect. His change makes Pinot report the error. Nine of his pull requests merged in his first year. His advice was to pick one problem and show reviewers a test that reproduces it. [Watch Ramachandra’s contributor story](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=3731s) and [read the SQL option change](https://github.com/apache/pinot/pull/19027).
+
+### The US Meetup Group Photo
+
+After the US technical talks, Ellie Cary brought the speakers and attendees together for a group photo. She switched to gallery view and counted everyone in for two photos. Raghvendra closed by thanking the speakers and inviting people to continue their questions in the community Slack. [Watch the US closing](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=4610s).
+
+## Real-Time Channel Insights at Slack
+
+Slack’s Channel Insights lets administrators see which messages attracted the most engagement over the last hour or day. Reactions continue arriving after a message is posted, so a count needs to be replaced as it changes. Will Graham described Slack’s move from primarily offline Pinot workloads to full upserts for this feature. Even with only one to two days of retention, the system tracked about 1.5 billion distinct primary keys. [Watch Will introduce Channel Insights](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=1087s).
+
+### Pre-aggregating Channel Engagement with Flink
+
+Zebin Kang walked through the cost of keeping all those keys current. Flink pre-aggregated roughly four billion daily events into about 800 million rows for Pinot. Shorter retention, heap tuning, and more real-time servers brought the key count per server down from roughly 100 million to just over 50 million. The earlier ranking query had hit its 30-second timeout. Slack measured a median of 190 milliseconds on the new path. [Watch Zebin explain the results](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=1359s).
+
+## Customer Reports and Breeze AI Agents at HubSpot
+
+HubSpot customers expect an activity from a few seconds ago to appear in the same report as years of history. Ilam Kanniah explained how hybrid tables combine Kafka events with offline segments built from files in S3. A shared service handles authorization and presents results to both the customer-facing reports and the Breeze AI agents. That service became more important as the audience changed. Ilam said agents and automations accounted for most of the year’s growth in query traffic. [Watch Ilam describe HubSpot’s architecture](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=1540s).
+
+### Monthly Segment Compaction at HubSpot
+
+As some of HubSpot’s largest tables approached a million segments per region, even listing the segments became unreliable. Rebalances slowed and customers waited longer for queries. Alex Maniates described compacting daily segments into monthly ones. Across regions, HubSpot removed about a million segments, a 34% reduction. In the regions where the segment count fell most, query latency dropped by nearly 40%. [Watch Alex explain monthly compaction](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=1834s).
+
+## On-Demand Access to Logs and Traces at Flipkart
+
+Flipkart ingests millions of events per second and keeps a month of logs and traces. Rajesh Satya Kaki described two very different reads against that history. An on-call engineer can query fresh OpenTelemetry events as they stream through Kafka into Pinot. For an older incident, Flipkart loads the relevant segments from HDFS on demand. The first query pays the loading cost, and subsequent queries use the data already in Pinot. Rajesh reported that fresh data became available in about a minute, down from 10–20 minutes. [Watch Rajesh explain the two data paths](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=656s).
+
+### Tenant Isolation with Virtual Clusters
+
+At Flipkart, thousands of applications send logs and traces with different shapes and volumes. Priyanshu Soni described a custom control plane that packs applications into virtual clusters and rebalances them when one application’s ingestion spikes. The team keeps recent events hot and brings older segments back from HDFS for investigations. Priyanshu reported that p99 query latency had gone from a couple of minutes to around ten seconds. His request to the community was for better tools to debug the controller and ZooKeeper when the control plane comes under stress. [Watch Priyanshu explain tenant placement](https://www.youtube.com/watch?v=zyuX6UOejmA&t=4433s).
+
+## Adaptive Query Routing at Stripe
+
+One unhealthy server could disrupt multi-stage queries for a minute or two. David Yang explained a subtlety in choosing which server to avoid. A healthy server can _look_ slow while it waits for a downstream stage, so Stripe used leaf-stage timings to help identify the source of the delay. The team also pruned irrelevant segments and reset gRPC connections when servers recovered. On heavier workloads, p99 query latency fell by about 17%. Stripe said these changes helped it raise its internal availability target for multi-stage queries to 99.99%. [Watch David explain the routing changes](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=2228s).
+
+## Live Newsroom Analytics at Amar Ujala
+
+The Hindi-language publisher Amar Ujala receives about 100 million reader events a day. Dhanesh Dhakrey said some reports used to take 15–20 hours. Editors and journalists can now get them within minutes, and more than 500 people use the live dashboards. Connecting the feed manager directly to Pinot changed the product as well. The feed can rerank stories in response to reader activity. Dhanesh described automatic adaptation for individual cities as a next step. [Watch Dhanesh’s newsroom example](https://www.youtube.com/watch?v=zyuX6UOejmA&t=646s).
+
+## Subsecond Coaching Dashboards at Zenarate
+
+Zenarate gives customer-service agents and their managers feedback on practice sessions and calls. Yashwant Keswani explained a modeling decision that kept those dashboards fast without making every edit expensive. If a customer can rename an entity, Pinot stores its stable ID and the service looks up the current name. A rename can then take effect without rewriting all the events that mention it. After moving analytics off RDS read replicas to its StarTree deployment, Zenarate added four workloads at roughly the same infrastructure cost. Dashboards that had taken several seconds loaded in under one. [Watch Yashwant explain the trade-off](https://www.youtube.com/watch?v=zyuX6UOejmA&t=1414s).
+
+**A question about Zenarate’s two clusters.** An attendee asked whether both were serving the same workload. Yashwant clarified that each cluster serves a separate workload. [Watch the exchange](https://www.youtube.com/watch?v=zyuX6UOejmA&t=1578s).
+
+## Sale-Day Analytics on Raw Events at Meesho
+
+Meesho’s existing Druid aggregates could show that orders were down. Finding out where shoppers had dropped out of the funnel might require a dimension nobody had precomputed. Sundaresan A Udayasankar described retaining more than five billion raw events a day in Pinot and using star-tree indexes for questions that recur. The migration had a second constraint. Thousands of people already knew how to select events, measures, and dimensions in their BI tool. A routing service translated those selections and directed queries to Druid, the data lake, or Pinot. Users kept the reporting interface they knew. [Watch Sundaresan’s data design](https://www.youtube.com/watch?v=zyuX6UOejmA&t=1946s) and [the migration walkthrough](https://www.youtube.com/watch?v=zyuX6UOejmA&t=2665s).
+
+## Diagnosing Inconsistent Upsert Results at Blinkit
+
+Blinkit handled more than 100 million queries on its busiest days, using a gateway with SQL templates, rate limits, and short-lived caching to absorb spikes. Akshay Upadhyay’s most revealing example came after a restart. One replica of a full-upsert table had missed a snapshot, but it still saved a cutoff that marked the affected segment as too old to rebuild. After the restart, the same query found no duplicate keys on two replicas and 493 on the third. Blinkit reproduced the issue and contributed an upstream fix that holds back the saved cutoff so Pinot can recover the missing state. The fix merged in October, and Blinkit was awaiting a release at the time of the talk. [Watch Akshay trace the discrepancy](https://www.youtube.com/watch?v=zyuX6UOejmA&t=3502s) and [read the upstream fix](https://github.com/apache/pinot/pull/19832).
+
+## On-Demand Campaign Analytics at MiQ
+
+MiQ ran about 25 RDS aggregation jobs to calculate advertising campaign metrics. Writes and analytical reads competed for locks. Bikash Singh described feeding transactional changes into Pinot and syncing campaign data from Delta Lake through StarTree’s connector. The service could then join the two at query time. Logic that previously took four to five minutes in an RDS job ran in about 300 milliseconds as an on-demand query. Changing the upsert refresh interval helped individual servers stay current, but MiQ still saw different counts across replicas. Bikash asked for stronger cross-replica guarantees and described experiments with querying lakehouse data in place. [Watch Bikash explain the architecture](https://www.youtube.com/watch?v=zyuX6UOejmA&t=4722s) and [the consistency question](https://www.youtube.com/watch?v=zyuX6UOejmA&t=4986s).
+
+## Query and Ingestion Performance
+
+### Faster Query Planning for Large SQL IN Lists
+
+A long list of values in a SQL `IN` expression could consume seconds in planning alone. Gonzalo Ortiz, a query-engine contributor at StarTree, explained how repeated rewrites in Calcite magnified the cost. Pinot’s change keeps large lists out of those rewrite rules, then restores them after optimization. He also described backpressure when a multi-stage query sends data faster than the next stage can process it, and an option to send stage statistics directly to the broker to help diagnose failures. The large-list change was on the development branch at the meetup. [Watch Gonzalo’s query-engine update](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=2420s) and [read the planner change](https://github.com/apache/pinot/pull/19674).
+
+### Reducing Broker Routing Costs on Large Tables
+
+Yash Mayya put numbers to two changes in development. A benchmark join with 800 values in an `IN` list took about 24 seconds to plan before the optimizer change and 43 milliseconds afterward. A different bottleneck appeared on a table with hundreds of thousands of segments. Updating one assignment could make a broker rebuild a large routing structure. In a replay of real table data, sharing candidate-server lists cut allocations for the rebuild from 280 MB to 80 MB. Yash emphasized that the routing figures came from a replay ahead of production rollout. [Watch Yash’s planning benchmark](https://www.youtube.com/watch?v=zyuX6UOejmA&t=5716s) and [routing replay](https://www.youtube.com/watch?v=zyuX6UOejmA&t=5766s).
+
+### Materialized Views for Cisco Dashboards
+
+Hongkun Xu, from Cisco, showed a dashboard issuing its usual distinct-count query against the base table. In Pinot 1.6.0, the broker can rewrite eligible single-stage queries to use a materialized view. His example used a daily rollup refreshed hourly, with the base table available for data newer than the view. In his local test for one tenant, Pinot scanned 30 rows in place of about 150 million. The response went from over a second to under 200 milliseconds. [Watch Hongkun’s example](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=3003s) and [read the 1.6.0 release notes](https://github.com/apache/pinot/releases/tag/release-1.6.0).
+
+### Workload Isolation on LinkedIn’s Shared Clusters
+
+A one-millisecond lookup and a ten-second join each count as one request against a QPS quota. Praveen Chaganlal described the workload isolation deployed at LinkedIn, where the controller divides CPU and memory budgets across hosts and each host enforces its share. In a noisy-neighbor test, a competing workload pushed the protected workload’s p95 latency to about six seconds. With isolation enabled, it returned to its roughly half-second baseline. [Watch Praveen’s workload isolation talk](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=3233s) and [read the 1.5.0 release notes](https://github.com/apache/pinot/releases/tag/release-1.5.0).
+
+### Building Pinot Segments from Arrow Columns at LinkedIn
+
+LinkedIn had hourly tables with only 40–50 minutes to finish a refresh. When input already arrives in Apache Arrow IPC format, assembling each record into a row only to split it into columns again costs part of that window. Tony Song showed the opt-in columnar build path in Pinot 1.6.0. On his synthetic 200-column table, building a segment with a 1 GB target took about 20 seconds, down from 41. [Watch Tony’s benchmark](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=2911s).
+
+### Faster Stream Decoding, Vector Search, and Log Search
+
+Arunkumar Saravanan traced several performance problems to repeated work. Pinot 1.5.0’s JSON decoder can read bytes straight into a map, and the Protobuf decoder caches field lookups across messages. In a later experiment, reusing a Lucene searcher on a consuming segment raised unfiltered vector-query throughput from 241 to roughly 960 queries per second at the same recall. That change had merged and was awaiting release at the meetup. For log queries, Arunkumar also showed how parsing a text filter once, then reusing it across compatible segments, reduced CPU work. [Watch Arunkumar’s benchmarks](https://www.youtube.com/watch?v=zyuX6UOejmA&t=5894s) and [read the vector-search change](https://github.com/apache/pinot/pull/20439).
+
+## Upsert Reliability and Cluster Operations
+
+### Partial Updates and Vector Search on Upsert Tables
+
+Replicas ingest partial updates at different speeds. Chaitanya Deepthi Chadalavada explained how keeping prior state for a key helps them return to a consistent point. She also described two consequences for applications. A derived field can now be calculated after a partial update has been merged with the existing row, so the calculation sees both values. And vector search on an upsert table can restrict its candidates to current rows, keeping obsolete versions from taking places in the top results. [Watch Deepthi’s upsert talk](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=3442s).
+
+### Replica Recovery and Diagnostics for Upsert Tables
+
+Kartik Khare presented the APAC upsert update he prepared with Deepthi, picking up the consistency questions raised by Blinkit and MiQ. He explained how protected upsert mode retains previous state for keys in the consuming segment. Once a segment commits, Pinot can use that history to restore a consistent state. Compaction presents a different problem when old keys have already expired from memory. Kartik described swapping the input and output segments together, and comparing snapshots across replicas to help operators tell where they disagree. He also highlighted offline upserts for teams that receive revised records in files. [Watch Kartik explain upsert recovery](https://www.youtube.com/watch?v=zyuX6UOejmA&t=6368s).
+
+### Selective Segment Reloads and Faster Rebalances
+
+When a table approaches a million segments, determining what to reload can itself be expensive. J-How Huang described how operators can limit a reload to a time range and skip segments that are already up to date. He also explained how redundant work made some large rebalances struggle to finish while ingestion continued. One improvement limits forced commits to once per partition during a rebalance. [Watch J-How’s operational update](https://www.youtube.com/watch?v=zyuX6UOejmA&t=5177s) and [read the conditional reload change](https://github.com/apache/pinot/pull/19861).
+
+## Looking Ahead
+
+### Inference Analytics, Agent Tracing, and the 2027 Roadmap
+
+Raghvendra Yadav opened the US meetup by welcoming six new committers and recognizing Yash Mayya’s election to the project management committee. He returned at the end with a practical example of analytics for AI systems. An operator might start by comparing inference cost and p99 latency across models, then follow a single agent run to find the tool call that timed out. Span attributes can be indexed as JSON, while prompts and tool output can be searched as text. For 2027 he invited proposals for a Model Context Protocol (MCP) server and agent-friendly query APIs, storing traces and evaluations, and using observed workloads to suggest index and configuration changes. [Community opening](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=75s), [agent tracing example](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=4166s), and [2027 discussion](https://www.youtube.com/watch?v=nVUkpt-d2Xk&t=4472s).
+
+### What Should Pinot Build Next?
+
+Anil asked which industry trends, missing features, or production scenarios should guide contributors’ next decisions. Anshul invited people to bring those examples to the contributor channel and reiterated the interest in agent APIs, trace storage, and tuning suggestions. If a query fails only on a busy day, or two replicas disagree only after a restart, that specific case is worth bringing to the next discussion. [Watch the closing exchange](https://www.youtube.com/watch?v=zyuX6UOejmA&t=6998s) and [join the Apache Pinot community](https://pinot.apache.org/community/).
