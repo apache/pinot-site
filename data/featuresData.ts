@@ -49,12 +49,12 @@ const featuresData: Feature[] = [
         imageSrc: '/static/images/features/versatile_joins.svg',
         title: 'Versatile Joins',
         description: [
-            'Perform arbitrary ',
+            'Use Pinot’s multi-stage engine for ',
             {
-                text: 'fact/dimension and fact/fact joins',
-                url: 'https://docs.pinot.apache.org/users/user-guide-query/querying-pinot#joins'
+                text: 'distributed SQL joins',
+                url: 'https://docs.pinot.apache.org/build-with-pinot/querying-and-sql/sql-syntax/joins'
             },
-            ' on petabyte data sets.'
+            ', including FULL OUTER JOIN, between two fact tables or a fact table and a dimension table.'
         ]
     },
     {
