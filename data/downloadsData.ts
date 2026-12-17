@@ -17,6 +17,25 @@ type DownloadData = {
 
 const downloadData: DownloadData[] = [
     {
+        version: '1.6.1',
+        date: '12/16/2026',
+        href: 'https://apachepinot.gateway.scarf.sh/pinot/1.6.1/apache-pinot-1.6.1-bin.tar.gz',
+        officialSource: {
+            download:
+                'https://apachepinot.gateway.scarf.sh/pinot/1.6.1/apache-pinot-1.6.1-src.tar.gz',
+            sha512: 'https://apachepinot.gateway.scarf.sh/pinot/1.6.1/apache-pinot-1.6.1-src.tar.gz.sha512',
+            asc: 'https://apachepinot.gateway.scarf.sh/pinot/1.6.1/apache-pinot-1.6.1-src.tar.gz.asc'
+        },
+        binary: {
+            download:
+                'https://apachepinot.gateway.scarf.sh/pinot/1.6.1/apache-pinot-1.6.1-bin.tar.gz',
+            sha512: 'https://apachepinot.gateway.scarf.sh/pinot/1.6.1/apache-pinot-1.6.1-bin.tar.gz.sha512',
+            asc: 'https://apachepinot.gateway.scarf.sh/pinot/1.6.1/apache-pinot-1.6.1-bin.tar.gz.asc'
+        },
+        releaseNotes:
+            'Apache Pinot 1.6.1 is a security and maintenance release that improves access policy enforcement, validates segment uploads, fixes query correctness issues, and updates managed dependencies. Review the upgrade notes before deploying.'
+    },
+    {
         version: '1.6.0',
         date: '10/28/2026',
         href: 'https://apachepinot.gateway.scarf.sh/pinot/1.6.0/apache-pinot-1.6.0-bin.tar.gz',
